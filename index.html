@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warren Buffett Stock Valuation Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.5rem;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-field:focus {
+            border-color: #2563eb;
+            ring: 2px solid #bfdbfe;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-700 text-slate-800 mb-2">Định giá Cổ phiếu theo Warren Buffett</h1>
+            <p class="text-slate-500 italic">"Giá là thứ bạn trả, giá trị là thứ bạn nhận được."</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Input Section -->
+            <div class="md:col-span-1 card p-6">
+                <h2 class="text-xl font-semibold mb-4 border-bottom pb-2 flex items-center">
+                    <i class="fas fa-edit mr-2 text-blue-600"></i> Thông số đầu vào
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="input-group">
+                        <label>Lợi nhuận/Dòng tiền (EPS/FCF)</label>
+                        <input type="number" id="currentCashFlow" class="input-field" value="10000" step="100">
+                        <span class="text-xs text-slate-400">Đơn vị: VNĐ/Cổ phiếu</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Tốc độ tăng trưởng (%) - 5 năm đầu</label>
+                        <input type="number" id="growthRate" class="input-field" value="15" step="0.5">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Tốc độ tăng trưởng (%) - 5 năm sau</label>
+                        <input type="number" id="growthRate2" class="input-field" value="10" step="0.5">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Tỷ lệ chiết khấu (%)</label>
+                        <input type="number" id="discountRate" class="input-field" value="10" step="0.5">
+                    </div>
+
+                    <div class="input-group">
+                        <label>P/E kỳ vọng ở năm thứ 10</label>
+                        <input type="number" id="terminalPE" class="input-field" value="15" step="0.5">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Biên an toàn (%)</label>
+                        <input type="number" id="marginOfSafety" class="input-field" value="30" step="5">
+                    </div>
+
+                    <button onclick="calculateValuation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition duration-300">
+                        Tính toán ngay
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div class="md:col-span-2 space-y-6">
+                <div class="card p-6 border-t-4 border-green-500">
+                    <h2 class="text-xl font-semibold mb-6 flex items-center">
+                        <i class="fas fa-chart-line mr-2 text-green-600"></i> Kết quả định giá
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+                        <div class="p-4 bg-green-50 rounded-lg">
+                            <p class="text-sm text-green-700 font-medium">Giá trị nội tại (Intrinsic Value)</p>
+                            <p id="intrinsicValueResult" class="text-3xl font-bold text-green-800">0 VNĐ</p>
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-lg">
+                            <p class="text-sm text-blue-700 font-medium">Giá mua khuyến nghị (Với Biên an toàn)</p>
+                            <p id="buyPriceResult" class="text-3xl font-bold text-blue-800">0 VNĐ</p>
+                        </div>
+                    </div>
+
+                    <div id="summaryText" class="p-4 bg-slate-50 rounded-lg text-slate-700 text-sm leading-relaxed">
+                        Nhập các thông số bên trái và nhấn nút tính toán để xem phân tích chi tiết.
+                    </div>
+                </div>
+
+                <!-- Explanation -->
+                <div class="card p-6">
+                    <h3 class="font-bold text-slate-800 mb-3">Lưu ý quan trọng của Buffett:</h3>
+                    <ul class="list-disc list-inside text-sm text-slate-600 space-y-2">
+                        <li>Luôn chọn doanh nghiệp có <strong>Lợi thế cạnh tranh bền vững (Moat)</strong>.</li>
+                        <li>Chỉ dự báo tăng trưởng cho các công ty có lợi nhuận ổn định và dễ đoán.</li>
+                        <li>Tỷ lệ chiết khấu thường dựa trên lợi suất trái phiếu chính phủ hoặc mức lợi nhuận tối thiểu bạn mong muốn (thường là 10-15%).</li>
+                        <li><strong>Biên an toàn</strong> là lớp đệm bảo vệ bạn khỏi những sai số trong dự báo.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-slate-400 text-sm">
+            &copy; 2024 Stock Valuation Tool - Dựa trên triết lý đầu tư giá trị.
+        </footer>
+    </div>
+
+    <script>
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function calculateValuation() {
+            // Get inputs
+            const fcf = parseFloat(document.getElementById('currentCashFlow').value);
+            const g1 = parseFloat(document.getElementById('growthRate').value) / 100;
+            const g2 = parseFloat(document.getElementById('growthRate2').value) / 100;
+            const dr = parseFloat(document.getElementById('discountRate').value) / 100;
+            const terminalPE = parseFloat(document.getElementById('terminalPE').value);
+            const mos = parseFloat(document.getElementById('marginOfSafety').value) / 100;
+
+            if (isNaN(fcf) || isNaN(g1) || isNaN(dr)) {
+                alert("Vui lòng nhập đầy đủ các thông số!");
+                return;
+            }
+
+            // Calculation Logic: 10 Year Projection
+            let currentFCF = fcf;
+            let totalPV = 0;
+
+            // Year 1-5
+            for (let i = 1; i <= 5; i++) {
+                currentFCF *= (1 + g1);
+                let pv = currentFCF / Math.pow((1 + dr), i);
+                totalPV += pv;
+            }
+
+            // Year 6-10
+            for (let i = 6; i <= 10; i++) {
+                currentFCF *= (1 + g2);
+                let pv = currentFCF / Math.pow((1 + dr), i);
+                totalPV += pv;
+            }
+
+            // Terminal Value at year 10 based on expected P/E
+            const terminalValue = currentFCF * terminalPE;
+            const pvTerminalValue = terminalValue / Math.pow((1 + dr), 10);
+            
+            const intrinsicValue = totalPV + pvTerminalValue;
+            const buyPrice = intrinsicValue * (1 - mos);
+
+            // Display Results
+            document.getElementById('intrinsicValueResult').innerText = formatCurrency(intrinsicValue);
+            document.getElementById('buyPriceResult').innerText = formatCurrency(buyPrice);
+
+            // Generate Summary Text
+            const summary = `
+                Dựa trên dự báo của bạn: <br>
+                - Doanh nghiệp sẽ tạo ra tổng cộng <strong>${formatCurrency(totalPV)}</strong> (quy về hiện giá) trong 10 năm tới. <br>
+                - Giá trị thanh lý/bán lại ước tính vào năm thứ 10 là <strong>${formatCurrency(pvTerminalValue)}</strong> (hiện giá). <br><br>
+                Nếu giá thị trường hiện tại thấp hơn <strong>${formatCurrency(buyPrice)}</strong>, đây có thể là một cơ hội đầu tư tốt với biên an toàn ${mos*100}%.
+            `;
+            document.getElementById('summaryText').innerHTML = summary;
+        }
+
+        // Run once on load
+        window.onload = calculateValuation;
+    </script>
+</body>
+</html>
